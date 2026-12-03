@@ -30,9 +30,21 @@ class ToolExecutor:
         except TypeError as exc:
             raise ValueError(f"Invalid tool arguments: {exc}") from exc
 
-        logger.info("Executing tool: %s | Arguments: %s", tool_name, arguments)
+        logger.info("Executing tool: %s", tool_name)
 
-        result = function(**arguments)
+        try:
+            result = function(**arguments)
+
+        except ValueError:
+            # Preserve expected validation errors from the tool.
+            raise
+
+        except Exception:
+            # Handle unexpected failures without exposing internal details.
+            logger.exception("Tool execution failed: %s", tool_name)
+            raise RuntimeError(
+                f"Tool '{tool_name}' failed during execution."
+            ) from None
 
         logger.info("Tool completed: %s", tool_name)
 

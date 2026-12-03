@@ -96,7 +96,7 @@ class AgentEngine:
                     )
                     tool_result = {"result": result}
 
-                except (ValueError, TypeError) as error:
+                except (ValueError, TypeError, RuntimeError) as error:
                     tool_result = {"error": str(error)}
 
                 contents.append(
