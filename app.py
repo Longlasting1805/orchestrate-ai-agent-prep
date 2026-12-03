@@ -26,10 +26,23 @@ st.title("🤖 Orchestrate AI Agent")
 st.caption("An AI agent that can reason, select tools, and execute tasks.")
 
 
-# Initialize the agent once per Streamlit session
+def get_setting(name: str, default: str | None = None):
+    """Read configuration from environment variables or Streamlit secrets."""
+    value = os.getenv(name)
+
+    if value:
+        return value
+
+    try:
+        return st.secrets.get(name, default)
+    except Exception:
+        return default
+
+
+# Initialize the agent
 def create_agent():
-    api_key = os.getenv("GEMINI_API_KEY")
-    model = os.getenv("GEMINI_MODEL")
+    api_key = get_setting("GEMINI_API_KEY")
+    model = get_setting("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is missing.")
